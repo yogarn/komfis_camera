@@ -63,8 +63,7 @@
 </div>
 <script type="module">
     import * as THREE from "three";
-    import {OrbitControls} from
-            "three/addons/controls/OrbitControls.js";
+    import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 
     let renderer, scene;
     let camPersp, camOrtho, controlsPersp, helper;
@@ -80,11 +79,8 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.setClearColor(0x111111, 1);
         renderer.shadowMap.enabled = true;
-        renderer.autoClear = false; // penting untuk
-        multi - viewport
-        // renderer.outputColorSpace = THREE.SRGBColorSpace; // opsional
-        untuk
-        warna
+        renderer.autoClear = false; // penting untuk multi - viewport
+        renderer.outputColorSpace = THREE.SRGBColorSpace; // opsional untuk warna
         // Scene
         scene = new THREE.Scene();
         scene.background = new THREE.Color(0x222222);
@@ -123,18 +119,15 @@
             color: hex,
             metalness: 0.2, roughness: 0.4
         });
-        const statueA = new THREE.Mesh(new THREE.TorusKnotGeometry(0.5,
-            0.18, 120, 16), bright(0x9ed1ff));
+        const statueA = new THREE.Mesh(new THREE.TorusKnotGeometry(0.5, 0.18, 120, 16), bright(0x9ed1ff));
         statueA.position.set(-2, -2.2, -1);
         statueA.castShadow = true;
         scene.add(statueA);
-        const statueB = new THREE.Mesh(new THREE.SphereGeometry(0.8, 48,
-            32), bright(0xffb6d5));
+        const statueB = new THREE.Mesh(new THREE.SphereGeometry(0.8, 48, 32), bright(0xffb6d5));
         statueB.position.set(0, -2.2, 2);
         statueB.castShadow = true;
         scene.add(statueB);
-        const statueC = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.8,
-            48), bright(0xc7ffb6));
+        const statueC = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.8, 48), bright(0xc7ffb6));
         statueC.position.set(2.2, -2.1, -0.5);
         statueC.castShadow = true;
         scene.add(statueC);
@@ -146,8 +139,7 @@
         camPersp.lookAt(focus);
         const aspect = 1; // akan diupdate
         const orthoH = 6;
-        camOrtho = new THREE.OrthographicCamera(-orthoH * aspect,
-            orthoH * aspect, orthoH, -orthoH, 0.1, 200);
+        camOrtho = new THREE.OrthographicCamera(-orthoH * aspect, orthoH * aspect, orthoH, -orthoH, 0.1, 200);
         camOrtho.position.set(0, 8.5, 0);
         camOrtho.up.set(0, 0, -1);
         camOrtho.lookAt(0, 0, 0);
@@ -235,13 +227,24 @@
         requestAnimationFrame(animate);
         controlsPersp.update();
         // Multi-viewport render
-        renderer.clear(true, true, true); // penting: bersihkan
-        sebelum
-        render
-        sequence
+        renderer.clear(true, true, true); // penting: bersihkan sebelum render sequence
         renderer.setScissorTest(true);
         // LEFT: Perspective
         const wL = Math.floor(width * 0.5), h = height;
         renderer.setViewport(0, 0, wL, h);
         renderer.setScissor(0, 0, wL, h);
+        renderer.setClearColor(0x151515, 1);
+        renderer.render(scene, camPersp);
 
+        // RIGHT: Ortho + helper
+        const wR = Math.floor(width * 0.5);
+        renderer.setViewport(wL, 0, wR, h);
+        renderer.setScissor(wL, 0, wR, h);
+        renderer.setClearColor(0x101010, 1);
+        helper.visible = true;
+        renderer.render(scene, camOrtho);
+        renderer.setScissorTest(false);
+    }
+</script>
+</body>
+</html>
